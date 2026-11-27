@@ -18,12 +18,24 @@
 
 ---
 
-## Why JingKong?
+## Why Does Your PC Feel Sluggish Despite Decent Specs?
 
-Most Windows "PC boosters" and "RAM cleaners" are ironically built on Chromium/Electron, consuming 200–400 MB of memory themselves while missing the real hidden culprits inside Windows 11: **boot-loaded third-party `.sys` kernel drivers, silent WebView2 widgets, and VBS virtualization overhead.**
+Many Windows 11 users—especially on **16 GB / single-channel laptops**—run into the exact same frustrating symptoms:
 
-**JingKong (净空)** is written in pure single-file C# WPF (`src/JingKong.cs`) compiled directly against the built-in Windows `.NET Framework 4.x` runtime:
-- **Single portable `.exe`: `89.5 KB`** (Zero external DLLs, zero installer).
+- **Boot feels fast, yet opening everyday apps lags**: Your desktop looks empty, yet launching an app stalls while pre-loaded third-party `.sys` kernel drivers and background services compete for I/O and memory bandwidth.
+- **RAM nearly maxes out with only 2–3 apps open**: A couple of normal apps push usage past 80% because **invisible Chromium/WebView2 background processes, silent Widgets, a ~1.87 GB resident kernel driver pool, and VBS memory reservations** are quietly hoarding physical RAM.
+- **Random 2–3 second freezes that recover on their own**: When free physical RAM hits the wall, Windows triggers sudden **Memory Compression bursts and hard pagefaults**, stalling the foreground UI until paging settles.
+- **Unstable game FPS while GPU utilization stays low**: Stuttering and tanking 1% Low FPS despite spare GPU headroom—caused by background contention plus the **VBS virtualization address-translation layer** starving the CPU and memory bus so the GPU can never stay fed.
+
+| Symptom | Root Culprit | How JingKong Fixes It |
+| :--- | :--- | :--- |
+| **Fast boot, slow app launches** | Idle VM/emulator/remote-desktop tools auto-load `.sys` drivers at boot, locking `~1.87 GB` in the kernel pool | **On-Demand Driver Loader**: Keeps heavy drivers & services stopped (`0 MB` idle) and mounts them in one click only when launched |
+| **RAM nearly full with 2–3 apps** | Orphaned Chromium/WebView2 helpers, bloated tray GUIs, and un-trimmed working sets | **Deep Hunter + Tray Slimming**: Clears residual helpers and trims bloated GUIs (keeping proxy cores like Clash alive and restorable) |
+| **Sudden 2–3s micro-freezes** | Physical RAM exhaustion triggering emergency Windows compression & disk paging | **Working-Set Trim + Real Headroom**: Reclaims `2–4+ GB` of fast physical RAM so foreground tasks stop paging |
+| **Erratic FPS & under-utilized GPU** | **VBS / Hyper-V** translation overhead + background CPU/bus contention (brutal on single-channel RAM) | **Game Deep Clean + VBS Toggle**: Clears the deck before gaming and disables VBS (`~0.4 GB` freed on reboot + steadier frame pacing) |
+
+Unlike bloated Electron-based "PC boosters" (200–400 MB themselves), **JingKong (净空)** is built in pure single-file C# WPF (`src/JingKong.cs`) targeting Windows' built-in `.NET Framework 4.x`:
+- **Single portable `.exe`: `89.5 KB`** (zero external DLLs, zero installer).
 - **Self memory footprint: `~18 MB`** after automatic working-set trim, `0 MB` when closed.
 - **Zero telemetry, zero ads, 100% auditable source.**
 
