@@ -1,0 +1,8 @@
+dist/
+backups/
+*.old*.exe
+*.log
+*.bak
+.vs/
+bin/
+obj/
